@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // üyelik formu kaldırıldı; eski bağlantılar ana sayfaya gider
+  redirects: async () => [{ source: "/kayit", destination: "/", permanent: false }],
   headers: async () => [
     {
       source: "/:path*",
