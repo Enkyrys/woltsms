@@ -1,26 +1,36 @@
-// Ana sayfa (landing) ayarları — fiyat, paketler ve iletişim bilgileri tek yerden yönetilir.
+// Ana sayfa ayarlarının tipi ve varsayılanları.
+// Güncel değerler Panel > Site Ayarları'ndan girilir ve system_settings tablosunda saklanır.
 
-export const SITE = {
-  name: "WOLTSMS",
-  // SMS başına birim fiyat (TL). 0,40 TL = 40 kuruş
-  // Panelde kullanılan varsayılan birim fiyat veritabanındadır (pricing tablosu, 0022 migration'ı 0,40 yapar).
-  pricePerSmsKurus: 40,
-  telegramHandle: "@WoltSmsAdmin",
-  telegramUrl: "https://t.me/WoltSmsAdmin",
-  email: "Enkyryyss@gmail.com",
+export type SitePackage = { name: string; sms: number; priceTl: number | null };
+export type SiteConfig = {
+  unitPrice: number; // SMS başına TL
+  telegram: string; // @ işaretsiz kullanıcı adı
+  email: string;
+  phone: string;
+  packages: SitePackage[];
 };
 
-// Paket adetleri (görseldeki adetler)
-export const PACKAGES = [
-  { name: "Mini Paket", sms: 10_000, featured: false },
-  { name: "Standart Paket", sms: 500_000, featured: true },
-  { name: "Premium Paket", sms: 1_000_000, featured: false },
-] as const;
+export const SITE = { name: "WOLTSMS" } as const;
+export const SITE_SETTINGS_KEY = "site_config";
 
-// kuruş cinsinden tamsayı hesap: kayan nokta hatası olmaz
-export function packagePriceTl(sms: number): number {
-  return (sms * SITE.pricePerSmsKurus) / 100;
-}
+export const DEFAULT_SITE_CONFIG: SiteConfig = {
+  unitPrice: 0.4,
+  telegram: "WoltSmsAdmin",
+  email: "Enkyryyss@gmail.com",
+  phone: "",
+  packages: [
+    { name: "Mini Paket", sms: 10_000, priceTl: null },
+    { name: "Standart Paket", sms: 500_000, priceTl: null },
+    { name: "Premium Paket", sms: 1_000_000, priceTl: null },
+  ],
+};
+
+export const telegramUrl = (c: SiteConfig) => `https://t.me/${c.telegram}`;
+export const telHref = (phone: string) => `tel:${phone.replace(/[^0-9+]/g, "")}`;
+
+// özel paket fiyatı girilmediyse: adet × birim fiyat
+export const packagePriceTl = (p: SitePackage, unitPrice: number) =>
+  p.priceTl ?? Math.round(p.sms * unitPrice * 100) / 100;
 
 export const tl = (n: number, digits = 0) =>
-  n.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  n.toLocaleString("tr-TR", { minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, 2) });

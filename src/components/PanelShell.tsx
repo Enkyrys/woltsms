@@ -38,6 +38,7 @@ const ADMIN_MENU = [
   { href: "/panel/admin/uyelikler", label: "Üyelik Yönetimi" },
   { href: "/panel/admin/kredi-talepleri", label: "Kredi Talepleri" },
   { href: "/panel/admin/odeme-ayarlari", label: "Ödeme Ayarları" },
+  { href: "/panel/admin/site-ayarlari", label: "Site Ayarları" },
   { href: "/panel/admin/sistem", label: "Sistem & Sağlayıcı" },
 ];
 

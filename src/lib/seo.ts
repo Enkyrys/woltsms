@@ -1,5 +1,5 @@
 // Merkezi SEO ayarları: alan adı, anahtar kelimeler, SSS ve JSON-LD (schema.org) verisi.
-import { SITE, PACKAGES, packagePriceTl } from "@/lib/site";
+import { SITE, packagePriceTl, telegramUrl, tl, type SiteConfig } from "@/lib/site";
 
 // Canlı alan adınızı .env dosyasında tanımlayın: NEXT_PUBLIC_SITE_URL=https://alanadiniz.com
 // (tanımlı değilse APP_URL, o da yoksa localhost kullanılır)
@@ -13,7 +13,7 @@ export const SEO = {
   name: SITE.name,
   title: "Toplu SMS Gönder | Ucuz Toplu SMS Paketleri ve Bayi SMS Paneli",
   description:
-    "WOLTSMS ile toplu SMS gönderin: ucuz toplu SMS paketleri, bayi SMS paneli, SMS API entegrasyonu, zamanlanmış gönderim, kısa URL ve anlık raporlama. Hemen üye olun.",
+    "WOLTSMS ile toplu SMS gönderin: ucuz toplu SMS paketleri, bayi SMS paneli, SMS API entegrasyonu, zamanlanmış gönderim, kısa URL ve anlık raporlama.",
   locale: "tr_TR",
   // Not: Google "keywords" meta etiketini sıralamada kullanmaz; yine de Bing/Yandex ve
   // diğer sistemler için bırakıldı. Asıl etki başlık, H1-H2 ve sayfa içeriğindeki kullanımdır.
@@ -41,14 +41,14 @@ export const SEO = {
   ],
 } as const;
 
-export const FAQ = [
+export const buildFaq = (c: SiteConfig) => [
   {
     q: "Toplu SMS nedir, nasıl gönderilir?",
     a: "Toplu SMS, tek bir mesajın yüzlerce ya da binlerce kişiye aynı anda iletilmesidir. WOLTSMS panelinde numaralarınızı yapıştırır ya da Excel ile yükler, mesajınızı yazar ve gönderirsiniz.",
   },
   {
     q: "Toplu SMS fiyatları nedir?",
-    a: `SMS başına birim fiyat ${(SITE.pricePerSmsKurus / 100).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL'dir. Mini, Standart ve Premium paketlerle ihtiyacınıza uygun adedi seçebilirsiniz.`,
+    a: `SMS başına birim fiyat ${tl(c.unitPrice, 2)} TL'dir. Paketlerimizle ihtiyacınıza uygun adedi seçebilirsiniz.`,
   },
   {
     q: "SMS API ile kendi yazılımımdan gönderim yapabilir miyim?",
@@ -66,22 +66,23 @@ export const FAQ = [
     q: "Ticari SMS için alıcı izni gerekir mi?",
     a: "Evet. Türkiye'de ticari elektronik iletiler için alıcının onayı (İYS) gerekir. Gönderim yapacağınız listenin izinli olduğundan emin olmalısınız.",
   },
-] as const;
+];
 
-export function buildJsonLd() {
+export function buildJsonLd(c: SiteConfig) {
   const org = {
     "@type": "Organization",
     "@id": `${SITE_URL}/#org`,
     name: SITE.name,
     url: SITE_URL,
     logo: `${SITE_URL}/favicon.svg`,
-    email: SITE.email,
-    sameAs: [SITE.telegramUrl],
+    email: c.email,
+    ...(c.phone ? { telephone: c.phone } : {}),
+    sameAs: [telegramUrl(c)],
     contactPoint: [
       {
         "@type": "ContactPoint",
         contactType: "customer support",
-        email: SITE.email,
+        email: c.email,
         availableLanguage: ["Turkish"],
       },
     ],
@@ -96,7 +97,7 @@ export function buildJsonLd() {
     publisher: { "@id": `${SITE_URL}/#org` },
   };
 
-  const products = PACKAGES.map((p) => ({
+  const products = c.packages.map((p) => ({
     "@type": "Product",
     name: `${p.name} - ${p.sms.toLocaleString("tr-TR")} Toplu SMS`,
     description: `${p.sms.toLocaleString("tr-TR")} adetlik toplu SMS kredisi.`,
@@ -104,7 +105,7 @@ export function buildJsonLd() {
     offers: {
       "@type": "Offer",
       priceCurrency: "TRY",
-      price: packagePriceTl(p.sms).toFixed(2),
+      price: packagePriceTl(p, c.unitPrice).toFixed(2),
       availability: "https://schema.org/InStock",
       url: `${SITE_URL}/#fiyatlar`,
     },
@@ -112,7 +113,7 @@ export function buildJsonLd() {
 
   const faq = {
     "@type": "FAQPage",
-    mainEntity: FAQ.map((f) => ({
+    mainEntity: buildFaq(c).map((f) => ({
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
